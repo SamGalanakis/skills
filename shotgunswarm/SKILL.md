@@ -3,10 +3,11 @@ name: shotgunswarm
 description: "Swarm a codebase with cheap read-only scouts and return verified improvements. Use when the user says shotgunswarm or asks for a seed-driven parallel audit."
 ---
 
-# Shotgunswarm
-
-Take the seeds below and any the user pasted or attached. Group the ones that fit the target into parallel lenses and swarm them with cheap read-only scouts.
-Drop false positives and return a ranked list of concrete improvement proposals.
+1. Glance at the target, defaulting to the current directory. Use the seeds below plus any user additions, drop irrelevant seeds, and honor explicit limits.
+2. Group the seeds into 5–10 focused lenses and launch all scouts in parallel on fast, cheap models.
+3. Keep the audit read-only. Read current files without builds or tests. Scouts return short P0/P1/P2 findings with `path:line` and concrete fixes.
+4. Have one or two independent reviewers use a stronger model to check the code, or verify a short list yourself. Drop false positives, duplicates, and resolved issues.
+5. Rank verified proposals by impact and effort. Report `path:line`, the problem, and the fix in chat. Stop unless asked to act or run `$gavel`.
 
 ## Seeds
 
@@ -23,39 +24,3 @@ Drop false positives and return a ranked list of concrete improvement proposals.
 - **UX, DX & feel.** Perceived latency, optimistic UI, graceful degradation, progressive disclosure, information scent,
   error recovery and diagnostics, coyote time, hitstop, impact frames, input buffering, client-side prediction and reconciliation,
   degradation under high RTT, packet loss or FPS drops.
-
-## How to run
-
-### 1. Glance
-
-Use 1–2 commands to look at the top-level layout or README. Default the target to the current directory.
-Start with all seeds plus any additions. Drop only individual seeds that clearly do not apply, such as
-coyote time or hitstop on a backend API. Narrow the set only if the user says `only ...`.
-Merge overlaps into 5–10 focused lenses that name real parts of the stack.
-
-### 2. Swarm cheap scouts
-
-Dispatch every lens in one parallel turn before waiting for results. Select a cheap, fast model explicitly.
-
-- **T3.** When `delegate_task` is available, use it for the swarm. Check `orchestrator_capabilities` once before
-  the first delegation and use any known repo routing from `models.toml`. Call `delegate_task` in async mode for
-  each lens with a fast, low-cost provider and model set explicitly in `target`.
-- **Claude Code and other harnesses.** Use parallel read-only agents and explicitly select a fast, low-cost model.
-
-If the harness cannot dispatch cheap scouts, report the missing coverage.
-Give each scout the target path and one lens. Use this brief.
-
-- Read current files directly. Keep the target read-only and run no builds or tests.
-- Cite exact `path:line` and describe the reachable failure or concrete cost.
-- Skip what's already solid and drop generic advice.
-- Return short P0/P1/P2 findings with concrete fixes. Return no findings when nothing holds up.
-
-### 3. Verify before proposing
-
-Use a higher-quality model for 1–2 independent reviewers of the top P0/P1/P2 claims, or check the citations yourself if the list is small.
-Read the current code and its guards without running builds or tests. Drop false positives, duplicates and already-solved items. Recheck severity.
-
-### 4. Report
-
-Return the verified proposals in chat, ranked by impact relative to effort. For each, give `path:line`, the problem and a concrete fix.
-Stop read-only unless the user asks to act or run `$gavel`.
