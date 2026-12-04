@@ -39,12 +39,10 @@ Dispatch every lens in one parallel turn before waiting for results. Select a ch
 
 - **T3.** When `delegate_task` is available, use it for the swarm. Check `orchestrator_capabilities` once before
   the first delegation and use any known repo routing from `models.toml`. Call `delegate_task` in async mode for
-  each lens with the cheapest capable provider and model set explicitly in `target`, such as DeepSeek Flash,
-  Flash, or Haiku. Keep the parent Sol or Opus model for coordination or verification.
-- **Claude Code.** Use parallel `Agent` calls with `model: "haiku"`.
-- **Other harnesses.** Use parallel read-only subagents on the lightest available model, such as Flash Lite, Flash, or mini.
+  each lens with a fast, low-cost provider and model set explicitly in `target`.
+- **Claude Code and other harnesses.** Use parallel read-only agents and explicitly select a fast, low-cost model.
 
-If the harness cannot dispatch cheap scouts, report the missing coverage. Keep frontier models for verification.
+If the harness cannot dispatch cheap scouts, report the missing coverage.
 Give each scout the target path and one lens. Use this brief.
 
 - Read current files directly. Keep the target read-only and run no builds or tests.
@@ -54,7 +52,7 @@ Give each scout the target path and one lens. Use this brief.
 
 ### 3. Verify before proposing
 
-Send the top P0/P1/P2 claims to 1–2 independent frontier verifiers, or check the citations yourself if the list is small.
+Use a higher-quality model for 1–2 independent reviewers of the top P0/P1/P2 claims, or check the citations yourself if the list is small.
 Read the current code and its guards without running builds or tests. Drop false positives, duplicates and already-solved items. Recheck severity.
 
 ### 4. Report
