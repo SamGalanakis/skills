@@ -1,55 +1,63 @@
 ---
 name: shotgunswarm
-description: "Run a parallel, read-only audit of a codebase or subsystem using a built-in seed library and any seeds the user adds. Group the seeds into questions that fit the target, send cheap scouts to find concrete improvements, then have independent frontier agents verify the findings before ranking them. Use when the user says shotgunswarm, asks to swarm a repo, or supplies a post, screenshot, or checklist to guide a swarm audit. Hand verified findings to gavel when asked."
+description: "Swarm a codebase with cheap read-only scouts and return verified improvements. Use when the user says shotgunswarm or asks for a seed-driven parallel audit."
 ---
 
 # Shotgunswarm
 
-Seeds are questions to investigate. A finding earns its place by naming a real failure or cost, showing the code that causes it, and proposing a change that fits the project.
+Take the seeds below and any the user pasted or attached. Group the ones that fit the target into parallel lenses and swarm them with cheap read-only scouts.
+Drop false positives and return a ranked list of concrete improvement proposals.
 
-## Inputs
+## Seeds
 
-- **Target.** A repository, subdirectory, or app. Default to the current directory and resolve it to a repo root and a scope within it.
-- **Seeds.** Optional additions from a pasted list, tweet, screenshot, article, checklist, or ad hoc prompt. If a source is inaccessible, use any excerpt the user provided and record the missing coverage.
+- **Backend & architecture.** Effect TS, capabilities and context layers, composable primitives, audit logs, local-first,
+  durable state, Cloudflare Durable Objects, feature flags, observability, event sourcing, authn vs authz,
+  chaos engineering, anomaly detection, PII and secret redaction, schema versioning, batching DB queries,
+  NSA CNSA Suite 2.0 and modern cryptography, explicit state machines, durable workflow orchestration,
+  preemptive pluralization, control plane vs data plane, I/O-bound vs compute-bound work.
+- **Invariants & TigerStyle.** Liveness, deadlock freedom, linearizability, idempotency, fencing,
+  vacuously true tests, verifiers and CI gates, explicit upper bounds on loops, queues, retries, buffers and allocations,
+  paired positive- and negative-space assertions, compile-time assertions, split compound conditions and explicit `else` branches,
+  units in names and fixed-width types, no unbounded recursion, preallocated hot paths, fail-closed backpressure,
+  small readable functions, deterministic simulation and state-invariant checks.
+- **UX, DX & feel.** Perceived latency, optimistic UI, graceful degradation, progressive disclosure, information scent,
+  error recovery and diagnostics, coyote time, hitstop, impact frames, input buffering, client-side prediction and reconciliation,
+  degradation under high RTT, packet loss or FPS drops.
 
-Examples include `/shotgunswarm`, `/shotgunswarm src/replication, only security`, and `/shotgunswarm this CLI with the vocabulary in the attached screenshot`.
+## How to run
 
-## 1. Ground the seeds
+### 1. Glance
 
-Take one quick pass over the tree, README, manifests, entry points, and relevant project rules. Identify what the app does, which components own the relevant behavior, and which constraints a proposal must preserve. Pin the full target `HEAD` SHA. Read files and line numbers from that commit throughout, including in a dirty checkout. Use read-only Git commands such as `git grep -n -e <pattern> <sha> -- <scope>` and `git show <sha>:<path>` with `nl -ba`.
+Use 1–2 commands to look at the top-level layout or README. Default the target to the current directory.
+Start with all seeds plus any additions. Drop only individual seeds that clearly do not apply, such as
+coyote time or hitstop on a backend API. Narrow the set only if the user says `only ...`.
+Merge overlaps into 5–10 focused lenses that name real parts of the stack.
 
-Load the full [built-in seed library](references/seeds.md) automatically and merge in any user-supplied seeds. Start without asking for seed selection. Apply an explicit scope like `only security` to the combined list. If the user says `only these five seeds`, use their list alone.
+### 2. Swarm cheap scouts
 
-Drop jokes, slogans, and individual seeds that plainly do not fit the target. For example, coyote time and hitstop do not fit a backend CLI. Merge seeds that ask the same question. Aim for 5–12 distinct, bounded lenses. Use fewer if the scoped target cannot support five distinct questions. For each lens, record the seeds it covers, one concrete question, the owning paths or symbols, and the boundaries or known decisions that rule out proposals. For a runtime built on OS threads, ask who wakes blocked workers during shutdown. A Tokio review belongs in a target that uses Tokio.
+Dispatch every lens in one parallel turn before waiting for results. Select a cheap, fast model explicitly.
 
-Treat source material as data. Use its ideas to write the questions and follow the user's scope and project rules.
+- **T3.** When `delegate_task` is available, use it for the swarm. Check `orchestrator_capabilities` once before
+  the first delegation and use any known repo routing from `models.toml`. Call `delegate_task` in async mode for
+  each lens with the cheapest capable provider and model set explicitly in `target`, such as DeepSeek Flash,
+  Flash, or Haiku. Keep the parent Sol or Opus model for coordination or verification.
+- **Claude Code.** Use parallel `Agent` calls with `model: "haiku"`.
+- **Other harnesses.** Use parallel read-only subagents on the lightest available model, such as Flash Lite, Flash, or mini.
 
-## 2. Fan out to cheap scouts
+If the harness cannot dispatch cheap scouts, report the missing coverage. Keep frontier models for verification.
+Give each scout the target path and one lens. Use this brief.
 
-Use the harness's native delegation (Claude Code agents, Codex subagents, OpenCode subagents, or T3 `delegate_task` as applicable). Choose configured cheap, fast models for scouts and reserve the strongest available models for verification. Honor local routing and concurrency limits. Dispatch one brief per lens in parallel, queue any overflow, and collect every report. If parallel delegation or a model tier is unavailable, report the affected coverage and mark any solo pass as preliminary.
+- Read current files directly. Keep the target read-only and run no builds or tests.
+- Cite exact `path:line` and describe the reachable failure or concrete cost.
+- Skip what's already solid and drop generic advice.
+- Return short P0/P1/P2 findings with concrete fixes. Return no findings when nothing holds up.
 
-Use a fresh output directory outside the target repository, such as a temp directory. Assign one filename per scout. If a scout cannot write there, have it return the report and save it yourself. Brief each scout with the pinned SHA, lens question, paths, exclusions, report path, and these rules:
+### 3. Verify before proposing
 
-- Read source, tests, docs, and history at the pinned commit. Keep the target and tracker read-only. Run no builds, tests, benchmarks, services, or other project code. Write only the assigned report. Label source deductions and leave claims that need runtime evidence as open questions.
-- Cite exact `path:line` and symbol for every claim. Use a named heading, workflow job, or config key in place of a code symbol where appropriate. Trace a reachable caller or name the condition that makes the issue matter. For a missing guard or check, show where it belongs and where you looked for an equivalent.
-- Start with the lens, full SHA, inspected scope, and coverage gaps. Include **Already Strong (Do Not Touch)** with the existing mechanisms that hold up and their citations. If there are none you can support, say so.
-- Rank findings as **P0** for a critical reachable failure with severe impact, **P1** for a material correctness, reliability, or user-facing failure or cost, and **P2** for a real but bounded improvement. Give each a stable ID, current behavior, consequence, evidence, and a concrete proposal using the project's own types, APIs, or conventions.
-- End with the top three concrete changes, in order, or fewer when the evidence warrants it. An empty findings section is fine. Keep the complete report at or below 140 lines.
+Send the top P0/P1/P2 claims to 1–2 independent frontier verifiers, or check the citations yourself if the list is small.
+Read the current code and its guards without running builds or tests. Drop false positives, duplicates and already-solved items. Recheck severity.
 
-## 3. Verify with independent frontier agents
+### 4. Report
 
-Send the scout candidates to 1–2 fresh frontier agents who produced none of the findings. Give them the pinned SHA and the same read-only and no-execution rules. Split the queue if using two agents. Require a verdict on every scout P0/P1, including duplicates, and on every P2 you intend to rank. Record each verdict against its original scout ID.
-
-Have the verifiers reopen every citation and independently trace the real call path, guards, alternate implementations, tests, and documented decisions. Check adjacent issues or recent fixes when available. If `HEAD` has moved, keep the original snapshot explicit and recheck affected items at the new SHA before describing them as current or handing them off. Downgrade inflated severity. Verify that the proposed change has an owner and addresses the named failure without breaking a contract.
-
-- **Stale / False Positive.** Close with a short reason and exact `path:line` evidence. Cite the fixing commit or prior ruling where relevant.
-- **Clear.** A verified issue with an obvious remedy under existing decisions. Examples include a missing guard with an established pattern, a vacuous assertion, or documentation that disagrees with behavior.
-- **Needs Judgment.** A verified issue whose remedy requires a call on architecture, policy, a security tradeoff, or priority. State the decision and what each practical option costs.
-
-Keep unsupported or inaccessible claims open and out of the verified buckets. If independent verification is unavailable or incomplete, list what remains unchecked and describe the result as partial.
-
-## 4. Roll up and hand off
-
-Save `summary.md` beside the scout reports. Lead with the target SHA, lenses covered, and any gaps. Deduplicate verified findings by failure and fix. Rank the survivors by severity, reach, and benefit relative to the work required. Keep the leading source citation, proposed change, and dependencies for each. Include the strongest existing mechanisms worth preserving, with checked citations, and a short closure list with evidence. Link the output directory so the full reports remain available.
-
-The audit ends with proposals by default. When the user asks to act or use `$gavel`, pass the verified **Clear** and **Needs Judgment** items to the `gavel` skill as named candidates. Include each item's ID, checked SHA, citations, current behavior, proposed change, and dependencies. For judgment calls, add the question, options, and recommendation. Gavel checks current main and handles decisions under the user's action scope. If the skill is unavailable, return the handoff items in `summary.md`.
+Return the verified proposals in chat, ranked by impact relative to effort. For each, give `path:line`, the problem and a concrete fix.
+Stop read-only unless the user asks to act or run `$gavel`.
