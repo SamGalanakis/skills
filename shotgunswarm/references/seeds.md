@@ -1,10 +1,10 @@
-# Seed packs
+# Built-in seeds
 
-Choose a pack that fits the target, or mix the groups that apply. Use the questions to inspect actual code paths. A term that cannot name a project mechanism can be dropped.
+Shotgunswarm starts with this whole library. The headings group related questions for reference. Filter individual seeds against the target's actual code paths.
 
 ## Backend & Distributed Systems
 
-This pack riffs on swyx's magic-words list.
+These seeds riff on swyx's magic-words list.
 
 | Seeds | What to look for |
 | --- | --- |
@@ -58,7 +58,7 @@ Use TigerBeetle's systems-engineering discipline where the target needs predicta
 | Client-side prediction and reconciliation | Find the authoritative state, how confirmed inputs are removed, and how corrections affect motion or feedback. |
 | Degradation under RTT, packet loss, or FPS drops | Read the policies for interpolation, queues, and time steps. Trace what the player would see when an update arrives late, goes missing, or spans several frames. |
 
-## Make a pack from a source
+## Add seeds from a source
 
 1. Keep the source link or screenshot and extract the terms, failure modes, or checks that made it worth bringing. Quote only what you can read. A tweet may supply vocabulary, a postmortem a failure chain, a paper a property and its assumptions, and a checklist a set of gates to inspect.
 2. Rewrite each idea as a question with a condition and an observable outcome. For example, turn "vacuously true" into "Can this CI job exit green when the fixture filter selects zero tests?" A source motivates the question. The target supplies the evidence.
