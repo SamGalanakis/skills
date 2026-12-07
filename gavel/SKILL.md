@@ -110,10 +110,11 @@ multiple-choice question tool. Each item has:
 4. **A concrete example.** One real scenario with real names and values:
    "you press Stop while `cargo test` is running in a background shell;
    today ..., under (A) ...".
-5. **Options**: two to four, lettered, each with what changes and what it
+5. **Recommendation**: the option, why, and how confident you are. Give
+   the condition that would change your pick ("I'd pick B instead only
+   if…"). If confidence is low, say what would raise it.
+6. **Options**: two to four, lettered, each with what changes and what it
    costs. Use a table when comparing several options or references.
-6. **Recommendation**: the option, why, and how confident you are. If
-   confidence is low, say what would raise it.
 7. **One closing question** answerable with "agree" or a letter.
 
 Aim for enough context to decide without a follow-up, and no more. Plain

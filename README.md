@@ -4,6 +4,7 @@ Minimal collection of reusable coding skills.
 
 ## Internal
 
+- [`challenge-limit`](./challenge-limit/SKILL.md) — Trace a claimed limitation to what enforces it and define the smallest test that decides whether to work around it or change the layer that imposes it.
 - [`clankermerge`](./clankermerge/SKILL.md) — Controlled interactive rebase/merge: auto-resolve obvious conflicts, ask one compact question per real decision.
 - [`complexitysmash`](./complexitysmash/SKILL.md) — Audit a codebase for systemic complexity and high-leverage simplifications.
 - [`cupel`](https://cupel.money/) — Internal skill for investing research, theses, watchlists, and decision journaling.

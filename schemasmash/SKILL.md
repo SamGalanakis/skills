@@ -70,7 +70,7 @@ Each worker receives this brief:
 > Look through these lenses at every layer (types, schema, wire):
 >
 > 1. **Flag-combination state machines** — several booleans or optionals (`held: bool, sold: bool`; `is_archived`, `deleted_at`, `sold_at`) jointly encoding a state that should be one enum/union with per-variant data. Count the meaningful subset of the 2^n combinations.
-> 2. **Multiple sources of truth** — an ordering `Vec` beside a keyed map; a counter beside the things it counts; `status` plus the timestamps that imply status; a cache with no invalidation owner; the same entity redefined per layer with drift.
+> 2. **Multiple sources of truth** — an ordering `Vec` beside a keyed map; a counter beside the things it counts; `status` plus the timestamps that imply status; a cache with no invalidation owner; the same entity redefined per layer with drift. Use the receipt test. If the source changes tomorrow, should this value change too? The price on a receipt records what was paid at the time and stays fixed when the current price changes.
 > 3. **Ordering stored instead of derived** — manual index maps, position integers, sibling pointers, or sort-on-every-read where an ordered collection, sortable key, or composite key would carry order implicitly and unforgettably.
 > 4. **Stringly-typed values** — `kind: String`, free-text status columns, magic strings, IDs with implicit formats, enum-shaped values with no enum.
 > 5. **Optional-field protocols** — fields whose meaning depends on other fields ("`refund_id` is set only when refunded") with nothing enforcing it: a tagged union flattened into a struct or row.

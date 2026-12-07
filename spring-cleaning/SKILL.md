@@ -7,6 +7,9 @@ description: Full codebase health pass in two phases — first delete dead thing
 
 Full codebase health pass. Two phases, in order.
 
+On repeat passes, reread the current callers even if the last diff didn't touch them.
+A pass can end with zero edits if neither phase finds a change worth making.
+
 ## Phase 1: Subtract
 
 **"Should this still exist?"**

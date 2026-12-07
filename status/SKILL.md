@@ -62,6 +62,9 @@ make the user ask.
   to take them one at a time (/gavel).
 - **Short.** It should fit on one screen. Fold detail into "ask for
   more". Use a table only for 4 or more like items, or when asked for one.
+- **Group active work by goal.** With 4 or more active workstreams, group
+  them under 2–3 goals and give the count for each goal. Roll up unchanged
+  work in one line.
 
 ## Template (loose: drop empty sections, reorder to fit the ask)
 
