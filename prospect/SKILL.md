@@ -18,15 +18,16 @@ order:
 
 - **aspects** (e.g. `durability`, `testing`, `release engineering`) — scope
   the round: the survey, reference picks, lens reviews, and findings focus on
-  those aspects only;
-- **references** (project names, `owner/repo`, or URLs) — these ARE the
-  reference set, slotted under the aspects they best serve. Add a reference
-  the user did not name only when a scoped aspect would otherwise have no
-  coverage, and state what you added and why so the user can strike it.
+  those aspects only.
+- **references** (project names, `owner/repo`, or URLs) — always include
+  every peer named in the invocation. Enrich that set with relevant peers
+  chosen independently, including complementary approaches to the same
+  aspect. Respect explicit scope restrictions and exclusions.
 
-Interpret ambiguous arguments sensibly (a project name is a reference; a
-quality dimension is an aspect); ask only if genuinely undecidable. Scoped
-rounds still use the exclusion map.
+Never ask the user to suggest, choose, confirm, or approve references.
+When none are named, choose the full set yourself. Resolve ambiguous
+arguments from context, state any material assumption briefly, and proceed.
+Scoped rounds still use the exclusion map.
 
 ## The pipeline
 
@@ -64,10 +65,10 @@ resemble your project otherwise — a database with a famous safety culture is
 a valid durability reference for a web framework. One reference can serve
 several aspects, and an aspect can have several references.
 
-Ask the user for references they want included; fill the remaining aspects
-with reputable picks and say which aspect each reference covers. A weak
-reference is still useful: "their CI never runs the test suite" is a negative
-benchmark worth reporting.
+Select references autonomously and start the review immediately. In the
+report, identify the aspect each peer covers and what the added peers
+contributed. A peer can also reveal a practice to avoid, such as a CI
+workflow that never runs the test suite.
 
 ### 3. Clone references locally — always
 
@@ -80,7 +81,9 @@ git clone --depth 1 https://github.com/owner/repo.git /tmp/ref-<name>
 Reuse `/tmp/ref-<name>` if it already exists. Every claim about a reference
 must be verifiable in its working tree: quote the actual lints table, count
 the actual assertions, open the actual CI workflow. If a reference cannot be
-cloned, drop it.
+cloned, record it as unavailable, keep any explicit request visible in
+the report, and continue with other inspectable peers. Never present an
+unavailable reference as reviewed.
 
 ### 4. Extract mechanisms
 
