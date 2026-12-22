@@ -25,6 +25,7 @@ Minimal collection of reusable coding skills.
 - [`sounding`](./sounding/SKILL.md) — Read where a project stands (conversation, milestones, tickets, recent change and trouble, past runs) and return a plan of which skills to run now, which later, and why the rest wait. Flags missing kinds of pass. Advisory, explicit invocation only.
 - [`spring-cleaning`](./spring-cleaning/SKILL.md) — Do a full codebase cleanup and restructuring pass.
 - [`status`](./status/SKILL.md) — Report where a thread or project stands: verdict against the goal, delta since last look, in flight, stuck, next, and what needs the user — live-checked, plain words, one screen.
+- [`strictlybusiness`](./strictlybusiness/SKILL.md) — Profile live wall-clock time across parallel agent lanes, builds, tests, hosts, locks, git, and orchestration; show verbatim timelines of every minute not strictly spent on the task and rank fixes to drive overhead asymptotically to zero (read-only until prompted).
 - [`testsmash`](./testsmash/SKILL.md) — Orchestrated audit of the whole test and eval approach: catalog every test as delete (frivolous or tautological), unclear, or keep; review expect, property, simulation, e2e, and eval harnesses; and propose new approaches (property, simulation, chaos, soak, formal methods, evals) where real gaps exist.
 - [`wholehog`](./wholehog/SKILL.md) — Implement the best end-state directly with a clean cutover and no legacy leftovers.
 - [`wholehog-loop`](./wholehog-loop/SKILL.md) — Orchestrate implement-then-score across separate subagents, looping until a target wholehog score is reached or a blocker stops it.
@@ -34,4 +35,5 @@ Minimal collection of reusable coding skills.
 
 - [`audit-your-codebase`](https://gist.github.com/aarondfrancis/8735edbe48532f97ee5ea818db4dbd47) — External read-only, agent-orchestrated codebase audit for data structures, state modeling, algorithms, and ownership, by Aaron Francis.
 - [`impeccable`](https://github.com/pbakaus/impeccable) — External skill collection by Paul Bakaus.
+- [`stageshow`](https://github.com/benjitaylor/skills/tree/main/stageshow) — External skill and React kit for faux product UI: stills and cursor-driven demo animations for marketing heroes, feature cards and docs, by Benji Taylor. Install: `npx skills add benjitaylor/skills --skill stageshow -g`.
 - [`thermo-nuclear-code-quality-review`](https://github.com/cursor/plugins/blob/3347cbab5b54136f6fba0994c3a01a56f7fb7fca/cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md) — External Cursor skill for strict maintainability and code quality reviews.
