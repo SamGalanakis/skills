@@ -1,0 +1,4 @@
+interface:
+  display_name: "Strictly Business"
+  short_description: "Profile live wall-clock overhead across agent lanes/infra and cut rituals, queues, and locks from first principles."
+  default_prompt: "Profile where wall-clock time actually goes across live or recent parallel agent lanes, builds, tests, hosts, locks, git, and orchestration—and apply the five-part first-principles test to cut both systems drag and self-imposed process/machinery (provenance ceremony, userspace admission/load queues, voluntary throttles, coarse or writer-starving locks, fossil caps, duplicate verification, repeat runs, hold-until-complete stacks, context hoarding, and narration). In audit mode, stay strictly read-only and return verdict, overhead breakdown, verbatim timelines, and ranked fixes; when asked to cut or fix, inspect live reality first, edit shared rules and wrapper scripts directly, unblock running agents, and report what you cut."
