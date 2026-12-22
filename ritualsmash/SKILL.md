@@ -1,95 +1,122 @@
 ---
 name: ritualsmash
-description: Cut ritual overhead from agent instructions, briefs, workflows and gates - steps that cost time, tokens, or wall clock but catch no failure that something else does not already catch. Targets provenance ceremony (seals, manifests, hash inventories, receipts), duplicate verification, repeat runs for confidence, approval gates on reversible actions, hold-until-complete landings, readiness checks before work, acknowledgement and narration, bookkeeping that blocks action, and rules that spread between agents by imitation. Default verdict is axe; it edits the shared rule files directly and reports what it cut. Use when the user says agents are slow, bureaucratic, doing paperwork, over-verifying, not landing, or asks to cut process, rituals, or ceremony.
+description: Cut ritual overhead and counterproductive machinery from agent instructions, briefs, wrapper scripts, queues, locks, workflows, and gates from first principles. Targets both prose ceremony (provenance seals, manifests, receipts, duplicate verification, repeat runs, approval on reversible actions, hold-until-complete landings, readiness checks, narration, rule contagion) AND over-engineered host/process guards (userspace admission/load queues, voluntary throttles that starve compliant lanes, coarse locks, fossil caps outliving old incidents, wrappers slower than the kernel). Default verdict is axe; inspects live runtime reality first, edits shared rules and wrapper scripts directly, and reports what it cut. Use when the user says agents are slow, bureaucratic, starved, doing paperwork, over-verifying, not landing, or asks to cut process, rituals, admission machinery, or ceremony.
 ---
 
 # Ritualsmash
 
-Agents invent process. A step that sounds responsible ("seal the inputs",
-"verify ancestry", "re-run to confirm") costs nothing to propose and nobody
-questions it. So it spreads, from one lane's report to the shepherd's
-checklist to the next lane's brief. Each ritual looks cheap. Together they
-are why work takes a day instead of an hour and why finished commits sit
-unlanded.
+Agents invent process — and they also invent "protective" machinery. A prose
+step ("seal the inputs", "re-run to confirm") or a wrapper script ("gate on
+`load1 < 28`", "take a slot lock", "hold `box.lock`") sounds responsible when
+proposed, so nobody questions it. Each ritual looks cheap or prudent in
+isolation. Together they starve healthy machines, freeze polite lanes for 20
+minutes while idle cores sit empty, and leave finished commits parked off
+`main`.
 
-**Every step must justify itself; if it can't, it goes.** Cutting process is
-reversible: if a cut turns out to matter, the failure shows up and the step
-comes back with a real reason. Keeping a ritual costs something on every run,
-forever. So when in doubt, cut it.
+**Every rule, wrapper, queue, and lock must justify itself from first
+principles against live reality; if it can't, it goes.** Less is more. Cutting
+process is reversible: if a cut actually breaks something, the failure shows
+up and a minimal fix returns with real evidence. Keeping unnecessary machinery
+costs wall clock on every run, forever. When in doubt, cut it.
 
-## The test
+## The first-principles test
 
-For every step, rule, gate and artifact, ask: **what failure would ship
-without it that nothing else catches?**
+Inspect every rule, gate, wrapper script, queue, lock, and artifact against
+**all five tests**. Failing *any* one means **axe** (or shrink to the tiny
+part that passes):
 
-Name the failure concretely: a red main, a wrong number, a lost write, an
-unsound acceptance. "Integrity", "traceability", "to be safe" and "for the
-record" are not failures. If tests, the land step, the type checker, git,
-content addressing, the scheduled full run or review already catch it, the
-step catches nothing. **No named failure: axe.** If only part of it catches
-something: shrink it to that part.
+1. **Concrete failure:** What exact failure would ship or crash without it
+   that nothing else catches? Name it concretely (a red `main`, OOM kill,
+   corrupted write, contaminated benchmark). "Safety", "integrity",
+   "contention", "traceability", and "for the record" are not failures.
+2. **OS / kernel / tool already does it better:** Never build in userspace
+   what the kernel, filesystem, compiler, or git already does cleanly. Linux
+   EEVDF + `nice` + cgroups (`CPUQuota`/`MemoryMax`) beat userspace `load1`
+   queues; atomic symlinks beat exclusive lock waits; per-tool `-j` beats
+   slot files.
+3. **Cure vs. disease math:** Compare the guard's cost on every run against
+   the rare failure's actual cost. If running at load 40 adds `+6s` to a
+   compile while an admission queue adds `+20m` of starvation wait, **the
+   guard is 200× worse than the failure — delete the guard**, even though the
+   failure is real.
+4. **Universal vs. voluntary enforcement:** Any voluntary throttle, admission
+   queue, or lock in a multi-tenant environment **inverts priority**:
+   compliant lanes starve at 0% while bypassers take 100%. Axe voluntary
+   queues; put real physical limits in the kernel (`nice`, cgroups) or drop
+   them.
+5. **Fossil check:** What historical incident created this guard, and is it
+   still physically possible on today's hardware/architecture? Guards outlive
+   retired build tools, old RAM limits, and relocated workloads. If the
+   incident is gone, axe the fossil.
 
-## Common rituals
+## Common rituals & counterproductive machinery
 
-| Ritual | Looks like | Cut to |
+| Ritual / Machinery | Looks like | Cut to |
 |---|---|---|
-| **Provenance ceremony** | input seals, frozen trees, union manifests, hash inventories, receipt files, patch-id or byte-equality checks, ancestry proofs | nothing; evidence is the tests run, the land exit code, the SHA |
-| **Duplicate verification** | the same suite run by worker, reviewer and land step; checking that a check ran | one pass per check, wherever it is cheapest |
-| **Repeat runs** | "ran it 3x green", re-running after a clean rebase, re-gating because main moved | one run; a rebase needs only a build; fix flakes rather than re-running until green |
-| **Hold until complete** | atomic pairs, "land when everything is ready", finished commits parked for a sibling | land each slice as it qualifies; only the final cutover is atomic |
-| **Asking first** | approval for a revertable change, a retry, a scratch worktree, a call already within the agent's authority | do it, then say in one line what was done and how to undo it |
+| **Userspace admission & slot queues** | `admit` wrappers, `load1` gates, per-area slot files, `.turn` locks, `--wait 3600/7000` polls | **axe** (or zero-wait OOM-only `execvp` pass-through for legacy callers); let OS EEVDF + `nice`/cgroups `CPUQuota` + tool `-j` schedule CPU |
+| **Coarse & stale locks** | global locks held while compiling, timing locks on shared dev boxes, in-place dir swaps killing live readers | lock only the atomic millisecond (symlink swap); keep timing locks strictly on dedicated benchmark boxes after binaries are pre-built |
+| **Fossil guards & caps** | caps left over from retired tools, old RAM sizes, or workloads moved to other hosts | re-derive from live `MemAvailable`/CPU/IO today; delete obsolete caps |
+| **Provenance ceremony** | input seals, frozen trees, union manifests, hash inventories, receipts, patch-id or ancestry proofs | nothing; evidence is the tests run, land exit code, and SHA |
+| **Duplicate verification** | same suite run by worker, reviewer, and land step; private-kit + shared-kit double checks | one focused pass per check, wherever cheapest |
+| **Repeat runs** | "ran it 3× green", re-running after clean rebase, re-gating because `main` moved | one run; clean rebase reuses results; fix flakes instead of repeating |
+| **Hold until complete** | atomic pairs, multi-commit `t3/*` stacks parked for siblings, "land when all ready" | land each finished slice directly to `main`; only final cutover is atomic |
+| **Context hoarding** | reusing long-lived/compacted workers across unrelated tasks, unfiltered multi-MB stdout | fresh worker per independent slice; cap stdout |
+| **Asking first** | approval for revertable changes, retries, scratch worktrees, or calls within authority | do it, then state in one line what changed and how to undo it |
 | **Readiness ritual** | validators, inventories, preflight reports, plans before touching code | start; a missing prerequisite fails fast on its own |
-| **Narration** | acknowledgement messages, progress reports, restating the brief, evidence packets | five lines or fewer per message; one short report, numbers first |
-| **Paper blocks work** | waiting on a ticket, ledger line or sign-off before the next step | write it afterwards, or skip it |
-| **Measuring guesses** | benchmarks of a suspected hot spot, attribution studies | profile first; measure only the change made |
-| **Design churn** | design, NO-GO, then a new design lane on the same question | one decision; revisit only on new data |
-| **Rule contagion** | a ritual one agent invented, enforced on others by a reviewer, shepherd or template | strike it everywhere it spread |
+| **Narration & paper blocks** | acks, `"Standing by"`, progress copies, waiting on tickets/ledgers before acting | ≤5 lines, action-only; write bookkeeping after or skip it |
+| **Rule contagion** | a ritual or wrapper one agent invented, copied into briefs/templates/reviewers | strike it everywhere it spread |
 
 ## The short list that stays
 
-Keep these, but scope them:
+Keep only hard physical/external boundaries, scoped to the minimum:
 
-- tests that execute and would fail on a real bug;
-- the land step's build;
-- soundness and trust-boundary checks;
-- inputs frozen during a measurement, and only during it;
-- cost caps;
-- asking before an action that is irreversible or visible outside the project.
+- tests that execute and catch a real bug (focused locally, heavy suites offloaded);
+- the land step's build/safety check;
+- soundness, security, and trust-boundary checks;
+- hard physical OOM protection (only when memory is genuinely low) and kernel-enforced `Nice=19` / `CPUQuota` on background daemons;
+- frozen inputs and timing locks strictly during actual benchmarks on dedicated benchmark hosts;
+- asking before irreversible, spend-bearing, or externally visible actions.
 
-Everything else is on the table, including rules that look like policy. A
-rule the user wrote explicitly stays; cut its ritual around it and flag it
-if the rule itself looks like the cost.
+Everything else is on the table — including "host policy" and infrastructure
+scripts. If a user-written rule looks like the bottleneck, show the first-principles
+math and ask to cut it rather than quietly working around it.
 
 ## Workflow
 
-1. **Read what agents receive and what they do.** Shared instructions,
-   launcher preambles, brief templates, reviewer and shepherd prompts, land
-   scripts, and a sample of recent reports, messages and traces. A quick grep
-   for ritual words (seal, receipt, manifest, ancestry, frozen, readiness,
-   re-run, acknowledged, waiting on) finds most of it. Look for finished work
-   that never landed.
-2. **Cut.** Edit the shared rule files directly: delete the ritual and, where
-   agents will reinvent it, add one line forbidding it. Put rules where every
-   agent reads them, not in messages to individual agents. Remove the
-   enforcement too (the reviewer or shepherd line that demands it).
-3. **Tell running agents**, one line each: stop doing X, land what you have.
+1. **Check live reality first, then read rules & wrappers.** Don't audit prose
+   in a vacuum. Run a 10-second live snapshot: `ps` (what's actually waiting vs
+   running?), active locks/queues, `/proc/loadavg` vs free RAM/IO, idle
+   sibling hosts, and unlanded branches/worktrees ahead of `main`. Then read
+   shared instructions, brief templates, wrapper scripts (`admit`, `land-*`,
+   systemd units), and recent traces.
+2. **Cut directly.** Edit shared rule files AND wrapper scripts/units right
+   away. When retiring a wrapper that running scripts still call, replace it
+   with a minimal zero-wait pass-through while forbidding new calls in rules.
+   Remove downstream enforcement (reviewer/shepherd lines that demand the cut
+   ritual).
+3. **Unblock running agents & flush parked work.** Send one-line notices to
+   running orchestrators/agents: stop using X, land finished work now.
 
-Don't build an inventory, a scoring table or a plan first. That is the
-ritual this skill exists to remove.
+Don't build an inventory, scoring table, or plan first. That is the ritual this
+skill exists to remove.
 
 ## Output
 
 A short report after the cuts:
 
-- the cost found, in one or two lines (wall clock, tokens, or work held up);
-- what was cut and where, one line each, with the new rule text if any;
-- anything left alone that looked like a cost, with the one-line reason (for
-  example, the user wrote it).
+- the live cost found, in one or two lines (blocked processes, wall clock,
+  starved slots, or parked commits);
+- what was cut and where (rules + wrappers/machinery), one line each, with the
+  first-principles math;
+- anything left alone that still looks like a cost, with the one-line reason
+  (e.g. awaiting explicit user call).
 
 ## Relationship To Other Skills
 
-- `firehose` sets the operating stance; `ritualsmash` removes drift away from it.
-- `testsmash` judges individual tests; `ritualsmash` judges the process around
-  them: who runs them, how often, and what waits on them.
-- `groundhog` mines sessions for any friction and recommends; `ritualsmash`
-  targets self-imposed process and cuts it.
+- `strictlybusiness` measures where live wall-clock minutes go across lanes,
+  hosts, locks, and builds; `ritualsmash` ruthlessly deletes the rules,
+  wrappers, queues, and locks that cause that waste from first principles.
+- `testsmash` judges individual tests; `ritualsmash` judges the process and
+  machinery around them.
+- `groundhog` mines sessions for recurring friction and recommends;
+  `ritualsmash` cuts self-imposed process and machinery directly.
